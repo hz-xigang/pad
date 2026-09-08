@@ -8,8 +8,9 @@ class HomeState extends ChangeNotifier {
   // 生产单信息（从后端查询）
   ProductionOrder? _productionOrder;
 
-  // 手工输入的数据
-  String _productionNo = '';
+  // 手工输入/扫描的 ERP 单号
+  String _erpOrderNo = '';
+  // 手工输入的称重数据
   String _quantity = '';
   String _grossWeight = '';
   String _netWeight = '';
@@ -18,7 +19,8 @@ class HomeState extends ChangeNotifier {
   VoidCallback? _onNeedFocusCallback;
 
   ProductionOrder? get productionOrder => _productionOrder;
-  String get productionNo => _productionNo;
+  String get erpOrderNo => _erpOrderNo;
+  String get productionNo => _productionOrder?.prodNo ?? '';
   String get quantity => _quantity;
   String get grossWeight => _grossWeight;
   String get netWeight => _netWeight;
@@ -28,9 +30,14 @@ class HomeState extends ChangeNotifier {
     _onNeedFocusCallback = callback;
   }
 
-  void setProductionNo(String value) {
-    _productionNo = value;
+  void setErpOrderNo(String value) {
+    _erpOrderNo = value;
     notifyListeners();
+  }
+
+  // 兼容旧接口
+  void setProductionNo(String value) {
+    setErpOrderNo(value);
   }
 
   void setQuantity(String value) {
@@ -48,27 +55,38 @@ class HomeState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 查询生产单信息
-  Future<void> searchProductionOrder() async {
-    if (_productionNo.isEmpty) {
-      return;
+  /// 选择并设置指定的生产单
+  void selectProductionOrder(ProductionOrder order) {
+    _productionOrder = order;
+    if (order.erpOrderNo != null && order.erpOrderNo!.isNotEmpty) {
+      _erpOrderNo = order.erpOrderNo!;
+    }
+    notifyListeners();
+    _onNeedFocusCallback?.call();
+  }
+
+  /// 根据 ERP 单号查询生产单列表
+  Future<List<ProductionOrder>> fetchOrdersByErpNo(String erpNo) async {
+    final query = erpNo.trim();
+    if (query.isEmpty) {
+      return [];
     }
 
     try {
-      _productionOrder = await ProdApi.findByPgNo(_productionNo);
-      notifyListeners();
-      // 查询完成后恢复焦点
-      _onNeedFocusCallback?.call();
+      FeedbackUtil.showLoading('正在查询生产单...');
+      final orders = await ProdApi.listByErpOrderNo(query);
+      FeedbackUtil.dismissLoading();
+      return orders;
     } catch (e) {
+      FeedbackUtil.dismissLoading();
       FeedbackUtil.showError('查询失败：${e.toString()}');
-      _productionOrder = null;
-      notifyListeners();
+      return [];
     }
   }
 
   // 清空表单
   void clearForm() {
-    _productionNo = '';
+    _erpOrderNo = '';
     _quantity = '';
     _grossWeight = '';
     _netWeight = '';
@@ -80,7 +98,7 @@ class HomeState extends ChangeNotifier {
 
   // 验证表单
   bool validate() {
-    return _productionNo.isNotEmpty &&
+    return _productionOrder != null &&
         _quantity.isNotEmpty &&
         _grossWeight.isNotEmpty &&
         _netWeight.isNotEmpty;

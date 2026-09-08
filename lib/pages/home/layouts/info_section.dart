@@ -9,24 +9,26 @@ class InfoSection extends StatefulWidget {
     super.key,
     required this.state,
     required this.keyboardFocusNode,
+    this.onSearchErp,
   });
 
   final HomeState state;
   final FocusNode keyboardFocusNode;
+  final ValueChanged<String>? onSearchErp;
 
   @override
   State<InfoSection> createState() => _InfoSectionState();
 }
 
 class _InfoSectionState extends State<InfoSection> {
-  late final TextEditingController _productionNoController;
+  late final TextEditingController _erpOrderNoController;
 
   @override
   void initState() {
     super.initState();
-    _productionNoController = TextEditingController();
-    _productionNoController.addListener(() {
-      widget.state.setProductionNo(_productionNoController.text);
+    _erpOrderNoController = TextEditingController();
+    _erpOrderNoController.addListener(() {
+      widget.state.setErpOrderNo(_erpOrderNoController.text);
     });
     // 监听 state 变化，同步更新输入框
     widget.state.addListener(_syncController);
@@ -35,17 +37,24 @@ class _InfoSectionState extends State<InfoSection> {
   @override
   void dispose() {
     widget.state.removeListener(_syncController);
-    _productionNoController.dispose();
+    _erpOrderNoController.dispose();
     super.dispose();
   }
 
   void _syncController() {
     // 如果 state 的值与 controller 不同，更新 controller（避免循环）
-    if (_productionNoController.text != widget.state.productionNo) {
-      _productionNoController.value = TextEditingValue(
-        text: widget.state.productionNo,
-        selection: TextSelection.collapsed(offset: widget.state.productionNo.length),
+    if (_erpOrderNoController.text != widget.state.erpOrderNo) {
+      _erpOrderNoController.value = TextEditingValue(
+        text: widget.state.erpOrderNo,
+        selection: TextSelection.collapsed(offset: widget.state.erpOrderNo.length),
       );
+    }
+  }
+
+  void _triggerSearch() {
+    final erpNo = _erpOrderNoController.text.trim();
+    if (widget.onSearchErp != null) {
+      widget.onSearchErp!(erpNo);
     }
   }
 
@@ -53,39 +62,27 @@ class _InfoSectionState extends State<InfoSection> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // 第一行：生产单号、用友单号、客户编码、存货编码
+        // 第一行：ERP单号(搜索输入)、生产单号(展示)、客户编码、存货编码
         Row(
           children: [
             Expanded(
               child: LabelInputField(
-                label: '生产单号',
+                label: 'ERP单号',
                 required: true,
-                controller: _productionNoController,
-                placeholder: '请输入生产单号,回车查询...',
-                onSubmitted: (_) {
-                  widget.state.searchProductionOrder();
-                  // 查询完成后，重新获取焦点以便扫描枪继续输入
-                  Future.delayed(const Duration(milliseconds: 100), () {
-                    widget.keyboardFocusNode.requestFocus();
-                  });
-                },
+                controller: _erpOrderNoController,
+                placeholder: '请输入ERP单号,回车查询...',
+                onSubmitted: (_) => _triggerSearch(),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.search, color: Color(0xFF3D63F0)),
-                  onPressed: () {
-                    widget.state.searchProductionOrder();
-                    // 点击搜索后也重新获取焦点
-                    Future.delayed(const Duration(milliseconds: 100), () {
-                      widget.keyboardFocusNode.requestFocus();
-                    });
-                  },
+                  onPressed: _triggerSearch,
                 ),
               ),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: LabelDisplayField(
-                label: '用友单号',
-                value: widget.state.productionOrder?.erpOrderNo,
+                label: '生产单号',
+                value: widget.state.productionOrder?.prodNo,
               ),
             ),
             const SizedBox(width: 16),

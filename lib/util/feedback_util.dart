@@ -22,6 +22,10 @@ class FeedbackUtil {
     EasyLoading.show(status: message);
   }
 
+  static void dismissLoading() {
+    EasyLoading.dismiss();
+  }
+
   static void showSnackBar(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),

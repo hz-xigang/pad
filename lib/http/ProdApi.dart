@@ -22,17 +22,17 @@ class ProdApi {
     return ProductionOrder.fromJson(res);
   }
 
-  static Future<List<ProductionOrder>> listByErpOrderNo(String erpOrderNo) async{
+  static Future<List<ProductionOrder>> listByErpOrderNo(String erpOrderNo) async {
     String url = "$_basePath/erpNo/$erpOrderNo";
 
     var res = await ApiClient.instance.get(
-        url,
-        options: Options(
-          contentType: Headers.jsonContentType,
-        )
+      url,
+      options: Options(
+        contentType: Headers.jsonContentType,
+      ),
     );
 
-    return ProductionOrder.listFromJsonString(res);
+    return ProductionOrder.listFromJson(res);
   }
 
 

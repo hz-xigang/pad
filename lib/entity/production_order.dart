@@ -74,15 +74,27 @@ class ProductionOrder {
     return ProductionOrder.fromJson(_asJsonMap(decoded));
   }
 
-  static List<ProductionOrder> listFromJsonString(String jsonString) {
-    final dynamic decoded = jsonDecode(jsonString);
-    if (decoded is! List) {
-      throw const FormatException('JSON string is not a list.');
+  static List<ProductionOrder> listFromJson(dynamic data) {
+    if (data == null) return [];
+    if (data is String) {
+      final dynamic decoded = jsonDecode(data);
+      if (decoded is List) {
+        return decoded
+            .map((item) => ProductionOrder.fromJson(_asJsonMap(item)))
+            .toList(growable: false);
+      }
+      return [];
     }
+    if (data is List) {
+      return data
+          .map((item) => ProductionOrder.fromJson(_asJsonMap(item)))
+          .toList(growable: false);
+    }
+    throw const FormatException('Data is not a list.');
+  }
 
-    return decoded
-        .map((item) => ProductionOrder.fromJson(_asJsonMap(item)))
-        .toList(growable: false);
+  static List<ProductionOrder> listFromJsonString(String jsonString) {
+    return listFromJson(jsonString);
   }
 
   Map<String, dynamic> toJson() {
