@@ -112,6 +112,55 @@ class ProdTagApi {
     return null;
   }
 
+  /// 补打标签接口：/api/productionTag/reprint/{id}
+  ///
+  /// 后端返回 PDF 字节流或 JSON。
+  static Future<AddTagResult> reprint(
+    dynamic id, {
+    CancelToken? cancelToken,
+  }) async {
+    final loginUser = await TokenProvider.getLoginUser();
+    final String token = loginUser?.token.trim() ?? '';
+
+    try {
+      final Response<List<int>> response =
+          await ApiClient.instance.dio.get<List<int>>(
+        '$_basePath/reprint/$id',
+        options: Options(
+          contentType: Headers.jsonContentType,
+          responseType: ResponseType.bytes,
+          headers: <String, dynamic>{
+            'Authorization': 'Bearer $token',
+          },
+        ),
+        cancelToken: cancelToken,
+      );
+
+      final List<int> bytes = response.data ?? const <int>[];
+      final String contentType =
+          (response.headers.value(Headers.contentTypeHeader) ?? '')
+              .toLowerCase();
+
+      if (contentType.contains('pdf') || _looksLikePdf(bytes)) {
+        return AddTagResult.pdf(Uint8List.fromList(bytes));
+      }
+
+      return AddTagResult.json(_tryDecodeJson(bytes));
+    } on DioException catch (e) {
+      final dynamic raw = e.response?.data;
+      String? message;
+      if (raw is List<int>) {
+        final Map<String, dynamic>? jsonMap = _tryDecodeJson(raw);
+        message = jsonMap?['message']?.toString() ?? jsonMap?['msg']?.toString();
+      }
+      throw ApiException(
+        message: message ?? e.message ?? '网络请求失败',
+        statusCode: e.response?.statusCode,
+        rawResponse: raw,
+      );
+    }
+  }
+
   static Future<List<ProdTag>> list(dynamic data) async {
     final dynamic res = await ApiClient.instance.post(
       '$_basePath/list',

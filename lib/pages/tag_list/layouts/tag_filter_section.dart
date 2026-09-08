@@ -111,10 +111,10 @@ class _TagFilterSectionState extends State<TagFilterSection> {
           _buildDateField('结束日期', widget.state.endDate, () => _pickDate(false)),
           const SizedBox(width: 16),
           _buildTextField('生产单号', _prodNoController),
-          const SizedBox(width: 16),
+         /* const SizedBox(width: 16),
           _buildTextField('客户编码', _customerCodeController),
           const SizedBox(width: 16),
-          _buildTextField('存货名称', _inventoryNameController),
+          _buildTextField('存货名称', _inventoryNameController),*/
 
           const Spacer(),
           ElevatedButton.icon(

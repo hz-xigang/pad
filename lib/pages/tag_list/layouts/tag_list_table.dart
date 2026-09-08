@@ -64,14 +64,17 @@ class TagListTable extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          _headerCell('打印时间', flex: 2, style: style),
-          _headerCell('条码号', flex: 2, style: style),
-          _headerCell('生产单号', flex: 2, style: style),
+          _headerCell('打印时间', flex: 3, style: style),
+          _headerCell('条码号', flex: 3, style: style),
+          _headerCell('生产单号', flex: 3, style: style),
           _headerCell('客户编码', flex: 2, style: style),
-          _headerCell('存货名称', flex: 3, style: style),
-          _headerCell('规格型号', flex: 3, style: style),
-          _headerCell('单数量', flex: 1, style: style),
-          _headerCell('操作', flex: 2, style: style),
+          _headerCell('存货名称', flex: 4, style: style),
+          _headerCell('规格型号', flex: 4, style: style),
+          _headerCell('单数量', flex: 2, style: style),
+          const SizedBox(
+            width: 130,
+            child: Text('操作', style: style),
+          ),
         ],
       ),
     );
@@ -93,35 +96,42 @@ class TagListTable extends StatelessWidget {
       decorationColor: const Color(0xFFADB5BD),
     );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
           _dataCell(
               tag.createTime != null ? _fmtTime(tag.createTime!) : '-',
-              flex: 2,
+              flex: 3,
               style: textStyle),
-          _dataCell(tag.tagNo ?? '-', flex: 2, style: textStyle),
-          _dataCell(tag.prodNo ?? '-', flex: 2, style: textStyle),
+          _dataCell(tag.tagNo ?? '-', flex: 3, style: textStyle),
+          _dataCell(tag.prodNo ?? '-', flex: 3, style: textStyle),
           _dataCell(tag.customerCode ?? '-', flex: 2, style: textStyle),
-          _dataCell(tag.inventoryName ?? '-', flex: 3, style: textStyle),
-          _dataCell(tag.spec ?? '-', flex: 3, style: textStyle),
-          _dataCell(tag.qty?.toString() ?? '-', flex: 1, style: textStyle),
+          _dataCell(tag.inventoryName ?? '-', flex: 4, style: textStyle),
+          _dataCell(tag.spec ?? '-', flex: 4, style: textStyle),
+          _dataCell(tag.qty?.toString() ?? '-', flex: 2, style: textStyle),
 
-          Expanded(
-            flex: 2,
+          SizedBox(
+            width: 130,
             child: isVoided
-                ? Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFEEE8),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Text(
-                      '已作废',
-                      style: TextStyle(color: Color(0xFFFF6B35), fontSize: 13, fontWeight: FontWeight.bold),
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFEEE8),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        '已作废',
+                        style: TextStyle(
+                            color: Color(0xFFFF6B35),
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold),
+                      ),
                     ),
                   )
                 : Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       _actionButton('补打', const Color(0xFF3D63F0),
                           () => state.handleReprint(tag)),
@@ -147,13 +157,16 @@ class TagListTable extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(4),
         ),
         child: Text(label,
-            style: const TextStyle(color: Colors.white, fontSize: 14)),
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w500)),
       ),
     );
   }

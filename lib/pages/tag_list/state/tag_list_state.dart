@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:hz_xg_pad/http/ProdTagApi.dart';
+import 'package:hz_xg_pad/util/feedback_util.dart';
+import 'package:hz_xg_pad/util/printer/print_service.dart';
 
 import '../../../entity/prod_tag.dart';
-import '../../../util/feedback_util.dart';
-
-
+import '../../../http/ApiException.dart';
 
 class TagListState extends ChangeNotifier {
   DateTime _startDate = DateTime.now().subtract(const Duration(days: 7));
@@ -85,10 +85,34 @@ class TagListState extends ChangeNotifier {
     search();
   }
 
+  /// 补打标签
+  Future<void> handleReprint(ProdTag tag) async {
+    final tagId = tag.id;
+    if (tagId == null) {
+      FeedbackUtil.showError('标签ID无效，无法补打');
+      return;
+    }
 
-  void handleReprint(ProdTag tag) {
-    // TODO: 调用补打接口
-    FeedbackUtil.showError('补打功能待实现');
+    FeedbackUtil.showLoading('正在获取打印数据...');
+    try {
+      final result = await ProdTagApi.reprint(tagId);
+
+      if (result.needsPrint && result.pdfBytes != null) {
+        FeedbackUtil.showLoading('正在发送至打印机...');
+        final printResult = await PrintService().printPdf(pdfBytes: result.pdfBytes!);
+        if (printResult.success) {
+          FeedbackUtil.showSuccess('补打成功');
+        } else {
+          FeedbackUtil.showError('打印失败：${printResult.errorMessage}');
+        }
+      } else {
+        FeedbackUtil.showSuccess(result.message ?? '无需打印');
+      }
+    } on ApiException catch (e) {
+      FeedbackUtil.showError('补打请求失败：${e.message}');
+    } catch (e) {
+      FeedbackUtil.showError('补打失败：$e');
+    }
   }
 
   void handleVoid(ProdTag tag) {
