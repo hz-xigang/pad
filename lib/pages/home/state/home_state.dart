@@ -14,6 +14,7 @@ class HomeState extends ChangeNotifier {
   String _quantity = '';
   String _grossWeight = '';
   String _netWeight = '';
+  String _copies = '1';
 
   // 焦点恢复回调（在清空表单后调用）
   VoidCallback? _onNeedFocusCallback;
@@ -24,6 +25,7 @@ class HomeState extends ChangeNotifier {
   String get quantity => _quantity;
   String get grossWeight => _grossWeight;
   String get netWeight => _netWeight;
+  String get copies => _copies;
 
   // 设置焦点恢复回调
   void setOnNeedFocusCallback(VoidCallback callback) {
@@ -52,6 +54,11 @@ class HomeState extends ChangeNotifier {
 
   void setNetWeight(String value) {
     _netWeight = value;
+    notifyListeners();
+  }
+
+  void setCopies(String value) {
+    _copies = value;
     notifyListeners();
   }
 
@@ -90,6 +97,7 @@ class HomeState extends ChangeNotifier {
     _quantity = '';
     _grossWeight = '';
     _netWeight = '';
+    _copies = '1';
     _productionOrder = null;
     notifyListeners();
     // 清空后恢复焦点
@@ -101,18 +109,20 @@ class HomeState extends ChangeNotifier {
     return _productionOrder != null &&
         _quantity.isNotEmpty &&
         _grossWeight.isNotEmpty &&
-        _netWeight.isNotEmpty;
+        _netWeight.isNotEmpty &&
+        _copies.isNotEmpty;
   }
 
   // 验证输入数值的有效性
   bool inputValid() {
-    if (_quantity.isEmpty || _grossWeight.isEmpty || _netWeight.isEmpty) {
+    if (_quantity.isEmpty || _grossWeight.isEmpty || _netWeight.isEmpty || _copies.isEmpty) {
       return false;
     }
 
     final quantity = int.tryParse(_quantity.trim());
     final grossWeight = double.tryParse(_grossWeight.trim());
     final netWeight = double.tryParse(_netWeight.trim());
+    final copies = int.tryParse(_copies.trim());
 
     if (quantity == null || quantity <= 0) {
       FeedbackUtil.showError("单箱数量必须是大于0的整数");
@@ -131,6 +141,11 @@ class HomeState extends ChangeNotifier {
 
     if (netWeight >= grossWeight) {
       FeedbackUtil.showError("净重必须小于毛重");
+      return false;
+    }
+
+    if (copies == null || copies <= 0) {
+      FeedbackUtil.showError("打印份数必须是大于0的整数");
       return false;
     }
 

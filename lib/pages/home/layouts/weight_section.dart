@@ -19,6 +19,7 @@ class _WeightSectionState extends State<WeightSection> {
   late final TextEditingController _quantityController;
   late final TextEditingController _grossWeightController;
   late final TextEditingController _netWeightController;
+  late final TextEditingController _copiesController;
 
   @override
   void initState() {
@@ -26,6 +27,7 @@ class _WeightSectionState extends State<WeightSection> {
     _quantityController = TextEditingController();
     _grossWeightController = TextEditingController();
     _netWeightController = TextEditingController();
+    _copiesController = TextEditingController(text: widget.state.copies);
 
     _quantityController.addListener(() {
       widget.state.setQuantity(_quantityController.text);
@@ -35,6 +37,9 @@ class _WeightSectionState extends State<WeightSection> {
     });
     _netWeightController.addListener(() {
       widget.state.setNetWeight(_netWeightController.text);
+    });
+    _copiesController.addListener(() {
+      widget.state.setCopies(_copiesController.text);
     });
 
     // 监听 state 变化，同步更新输入框
@@ -47,6 +52,7 @@ class _WeightSectionState extends State<WeightSection> {
     _quantityController.dispose();
     _grossWeightController.dispose();
     _netWeightController.dispose();
+    _copiesController.dispose();
     super.dispose();
   }
 
@@ -72,6 +78,14 @@ class _WeightSectionState extends State<WeightSection> {
       _netWeightController.value = TextEditingValue(
         text: widget.state.netWeight,
         selection: TextSelection.collapsed(offset: widget.state.netWeight.length),
+      );
+    }
+
+    // 同步打印份数
+    if (_copiesController.text != widget.state.copies) {
+      _copiesController.value = TextEditingValue(
+        text: widget.state.copies,
+        selection: TextSelection.collapsed(offset: widget.state.copies.length),
       );
     }
   }
@@ -109,7 +123,16 @@ class _WeightSectionState extends State<WeightSection> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
         ),
-        const Expanded(child: SizedBox()),
+        const SizedBox(width: 16),
+        Expanded(
+          child: LabelInputField(
+            label: '打印份数',
+            required: true,
+            controller: _copiesController,
+            placeholder: '请输入打印份数',
+            keyboardType: TextInputType.number,
+          ),
+        ),
       ],
     );
   }

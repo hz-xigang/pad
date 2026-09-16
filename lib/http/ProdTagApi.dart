@@ -53,8 +53,9 @@ class ProdTagApi {
     try {
       final Response<List<int>> response =
           await ApiClient.instance.dio.post<List<int>>(
-        _basePath,
+        _basePath+'/batch',
         data: dto,
+        queryParameters: {"count" : dto["count"]},
         options: Options(
           contentType: Headers.jsonContentType,
           responseType: ResponseType.bytes,

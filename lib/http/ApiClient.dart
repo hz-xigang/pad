@@ -17,8 +17,10 @@ class ApiClient {
   factory ApiClient() => instance;
 
   static final String baseUrl = kDebugMode
-      ? 'http://192.168.1.100:7100/'
-      : 'http://175.178.92.52/';
+      ? 'http://192.168.1.36:7100/'
+      : 'http://192.168.1.36:7100/';
+
+  //static const baseUrl = String.fromEnvironment('BASE_URL');
 
   late final Dio _dio = Dio(
     BaseOptions(

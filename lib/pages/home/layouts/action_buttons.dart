@@ -35,11 +35,13 @@ class ActionButtons extends StatelessWidget {
     }
 
     // 提交数据
+    final int count = int.tryParse(state.copies.trim()) ?? 1;
     final Map<String, dynamic> res = {
       'prodOrderId': state.productionOrder!.id,
       'grossWeight': double.parse(state.grossWeight.trim()),
       'netWeight': double.parse(state.netWeight.trim()),
       'qty': int.parse(state.quantity.trim()),
+      'count': count,
     };
 
     try {
@@ -51,6 +53,7 @@ class ActionButtons extends StatelessWidget {
         FeedbackUtil.showLoading('打印中...');
         final PrintResult printResult = await PrintService().printPdf(
           pdfBytes: result.pdfBytes!,
+          quantity: 1, // 后端生成 PDF 流，按 1 份出纸或遵循单据内容
         );
         if (printResult.success) {
           FeedbackUtil.showSuccess('打印成功');
