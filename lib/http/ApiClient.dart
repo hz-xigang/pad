@@ -2,8 +2,10 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 
 import '../entity/response_dto.dart';
+import '../provider/ServerConfigProvider.dart';
 import '../provider/TokenProvider.dart';
 import '../util/feedback_util.dart';
 import 'ApiException.dart';
@@ -16,8 +18,8 @@ class ApiClient {
 
   factory ApiClient() => instance;
 
-  static final String baseUrl = kDebugMode
-      ? 'http://192.168.1.36:7100/'
+  static String baseUrl = kDebugMode
+      ? 'http://192.168.1.100:7100/'
       : 'http://192.168.1.36:7100/';
 
   //static const baseUrl = String.fromEnvironment('BASE_URL');
@@ -33,6 +35,35 @@ class ApiClient {
   );
 
   Dio get dio => _dio;
+
+  /// 从本地存储加载并应用服务器地址配置
+  Future<void> initBaseUrl() async {
+    final savedUrl = await ServerConfigProvider.getBaseUrl();
+    baseUrl = savedUrl;
+    _dio.options.baseUrl = savedUrl;
+  }
+
+  /// 动态更新服务器 IP 和端口
+  Future<void> updateServerAddress({
+    required String ip,
+    required String port,
+  }) async {
+    await ServerConfigProvider.saveConfig(ip: ip, port: port);
+    final newUrl = ServerConfigProvider.buildBaseUrl(ip, port);
+    baseUrl = newUrl;
+    _dio.options.baseUrl = newUrl;
+  }
+
+  /// 恢复默认服务器地址
+  Future<void> resetServerAddress() async {
+    await ServerConfigProvider.resetToDefault();
+    final defaultUrl = ServerConfigProvider.buildBaseUrl(
+      ServerConfigProvider.defaultIp,
+      ServerConfigProvider.defaultPort,
+    );
+    baseUrl = defaultUrl;
+    _dio.options.baseUrl = defaultUrl;
+  }
 
   Future<dynamic> request({
     required String url,
@@ -62,7 +93,7 @@ class ApiClient {
           },
         ),
       );
-
+      EasyLoading.dismiss();
       final dynamic decodedData = _decodeResponseData(response.data);
       if (decodedData is! Map) {
         throw ApiException(

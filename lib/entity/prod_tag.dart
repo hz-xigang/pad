@@ -28,7 +28,7 @@ class ProdTag {
   final double? grossWeight;
   final double? netWeight;
   final String? productCategory;
-  final int? qty;
+  final double? qty;
   final String? prodNo;
   final DateTime? createTime;
   final String? spec;
@@ -47,7 +47,7 @@ class ProdTag {
       grossWeight: _asDouble(json['grossWeight']),
       netWeight: _asDouble(json['netWeight']),
       productCategory: _asString(json['productCategory']),
-      qty: _asInt(json['qty']),
+      qty: _asDouble(json['qty']),
       prodNo: _asString(json['prodNo']),
       createTime: _asDateTime(json['createTime']),
       spec: _asString(json['spec']),
@@ -159,7 +159,7 @@ class ProdTagAdapter extends TypeAdapter<ProdTag> {
       grossWeight: fields[3] as double?,
       netWeight: fields[4] as double?,
       productCategory: fields[5] as String?,
-      qty: fields[6] as int?,
+      qty: (fields[6] as num?)?.toDouble(),
       prodNo: fields[7] as String?,
       createTime: fields[8] as DateTime?,
       spec: fields[9] as String?,

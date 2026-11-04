@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ffi';
 
 import 'package:hive/hive.dart';
 
@@ -22,7 +23,9 @@ class ProductionOrder {
     this.m5,
     this.type,
     this.material,
-    this.custMaterialNo
+    this.custMaterialNo,
+    this.customerOrderNo,
+    this.qty
   });
 
   final String? id;
@@ -44,6 +47,9 @@ class ProductionOrder {
   final int? type;
   final String? material;
   final String? custMaterialNo;
+  final double? qty;
+
+  final String? customerOrderNo;
 
   factory ProductionOrder.fromJson(Map<String, dynamic> json) {
     return ProductionOrder(
@@ -66,6 +72,8 @@ class ProductionOrder {
       type: _asInt(json['type']),
       material: _asString(json['material']),
       custMaterialNo: _asString(json['custMaterialNo']),
+      customerOrderNo: _asString(json['customerOrderNo']),
+      qty: _asDouble(json['qty']),
     );
   }
 
@@ -118,6 +126,8 @@ class ProductionOrder {
       'type': type,
       'material': material,
       'custMaterialNo': custMaterialNo,
+      'customerOrderNo' : customerOrderNo,
+      'qty' : qty
     };
   }
 
@@ -127,7 +137,7 @@ class ProductionOrder {
     }
     if (value is Map) {
       return value.map(
-        (key, item) => MapEntry(key.toString(), item),
+            (key, item) => MapEntry(key.toString(), item),
       );
     }
     throw const FormatException('JSON value is not an object.');
@@ -151,6 +161,19 @@ class ProductionOrder {
       return value.toInt();
     }
     return int.tryParse(value.toString());
+  }
+
+  static double? _asDouble(dynamic value) {
+    if (value == null) {
+      return null;
+    }
+    if (value is double) {
+      return value;
+    }
+    if (value is num) {
+      return value.toDouble();
+    }
+    return double.tryParse(value.toString());
   }
 
   static bool? _asBool(dynamic value) {
@@ -186,7 +209,7 @@ class ProductionOrder {
 
   @override
   String toString() {
-    return 'ProductionOrder{id: $id, prodNo: $prodNo, erpOrderNo: $erpOrderNo, inventoryCode: $inventoryCode, inventoryName: $inventoryName, customerCode: $customerCode, productCategory: $productCategory, spec: $spec, status: $status, deleted: $deleted, createTime: $createTime, m1: $m1, m2: $m2, m3: $m3, m4: $m4, m5: $m5, type: $type}';
+    return 'ProductionOrder{id: $id, prodNo: $prodNo, erpOrderNo: $erpOrderNo, inventoryCode: $inventoryCode, inventoryName: $inventoryName, customerCode: $customerCode, productCategory: $productCategory, spec: $spec, status: $status, deleted: $deleted, createTime: $createTime, m1: $m1, m2: $m2, m3: $m3, m4: $m4, m5: $m5, type: $type, material: $material, custMaterialNo: $custMaterialNo, qty: $qty, customerOrderNo: $customerOrderNo}';
   }
 
 
@@ -205,32 +228,34 @@ class ProductionOrderAdapter extends TypeAdapter<ProductionOrder> {
     }
 
     return ProductionOrder(
-      id: fields[0] as String?,
-      prodNo: fields[1] as String?,
-      erpOrderNo: fields[2] as String?,
-      inventoryCode: fields[3] as String?,
-      inventoryName: fields[4] as String?,
-      customerCode: fields[5] as String?,
-      productCategory: fields[6] as String?,
-      spec: fields[7] as String?,
-      status: fields[8] as bool?,
-      deleted: fields[9] as bool?,
-      createTime: fields[10] as DateTime?,
-      m1: fields[11] as String?,
-      m2: fields[12] as String?,
-      m3: fields[13] as String?,
-      m4: fields[14] as String?,
-      m5: fields[15] as String?,
-      type: fields[16] as int?,
-      material: fields[17] as String?,
-      custMaterialNo: fields[18] as String?,
+        id: fields[0] as String?,
+        prodNo: fields[1] as String?,
+        erpOrderNo: fields[2] as String?,
+        inventoryCode: fields[3] as String?,
+        inventoryName: fields[4] as String?,
+        customerCode: fields[5] as String?,
+        productCategory: fields[6] as String?,
+        spec: fields[7] as String?,
+        status: fields[8] as bool?,
+        deleted: fields[9] as bool?,
+        createTime: fields[10] as DateTime?,
+        m1: fields[11] as String?,
+        m2: fields[12] as String?,
+        m3: fields[13] as String?,
+        m4: fields[14] as String?,
+        m5: fields[15] as String?,
+        type: fields[16] as int?,
+        material: fields[17] as String?,
+        custMaterialNo: fields[18] as String?,
+        customerOrderNo : fields[19] as String?,
+        qty : fields[20] as double?
     );
   }
 
   @override
   void write(BinaryWriter writer, ProductionOrder obj) {
     writer
-      ..writeByte(19)
+      ..writeByte(21)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -268,6 +293,12 @@ class ProductionOrderAdapter extends TypeAdapter<ProductionOrder> {
       ..writeByte(18)
       ..write(obj.material)
       ..writeByte(19)
-      ..write(obj.custMaterialNo);
+      ..write(obj.custMaterialNo)
+      ..writeByte(20)
+      ..write(obj.customerOrderNo)
+      ..writeByte(21)
+      ..write(obj.qty)
+    ;
+
   }
 }

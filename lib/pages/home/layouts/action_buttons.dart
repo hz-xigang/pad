@@ -40,7 +40,7 @@ class ActionButtons extends StatelessWidget {
       'prodOrderId': state.productionOrder!.id,
       'grossWeight': double.parse(state.grossWeight.trim()),
       'netWeight': double.parse(state.netWeight.trim()),
-      'qty': int.parse(state.quantity.trim()),
+      'qty': double.parse(state.quantity.trim()),
       'count': count,
     };
 

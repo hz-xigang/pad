@@ -20,6 +20,24 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
    final TextEditingController _usernameController = TextEditingController();
    final TextEditingController _passwordController = TextEditingController();
+   int _titleTapCount = 0;
+   DateTime? _lastTapTime;
+
+  void _handleTitleTap() {
+    final now = DateTime.now();
+    if (_lastTapTime == null ||
+        now.difference(_lastTapTime!) > const Duration(milliseconds: 1500)) {
+      _titleTapCount = 1;
+    } else {
+      _titleTapCount++;
+    }
+    _lastTapTime = now;
+
+    if (_titleTapCount >= 5) {
+      _titleTapCount = 0;
+      Navigator.pushNamed(context, AppRoutes.serverSettings);
+    }
+  }
 
   @override
   void initState() {
@@ -60,7 +78,7 @@ class _LoginPageState extends State<LoginPage> {
     FocusScope.of(context).unfocus();
     // 重新隐藏状态栏
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-
+    EasyLoading.show(status: "登录中.....");
     var token =  await UserApi.login({
       "username" : username,
       "pwd" : password,
@@ -177,12 +195,16 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
                             SizedBox(height: titleGap),
-                            Text(
-                              '仓储作业登录',
-                              style: theme.textTheme.headlineLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF141B2D),
-                                height: 1.1,
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: _handleTitleTap,
+                              child: Text(
+                                '仓储作业登录',
+                                style: theme.textTheme.headlineLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF141B2D),
+                                  height: 1.1,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 12),

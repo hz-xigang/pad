@@ -82,6 +82,7 @@ class HomeState extends ChangeNotifier {
     try {
       FeedbackUtil.showLoading('正在查询生产单...');
       final orders = await ProdApi.listByErpOrderNo(query);
+      print(orders);
       FeedbackUtil.dismissLoading();
       return orders;
     } catch (e) {
@@ -119,13 +120,13 @@ class HomeState extends ChangeNotifier {
       return false;
     }
 
-    final quantity = int.tryParse(_quantity.trim());
+    final quantity = double.tryParse(_quantity.trim());
     final grossWeight = double.tryParse(_grossWeight.trim());
     final netWeight = double.tryParse(_netWeight.trim());
     final copies = int.tryParse(_copies.trim());
 
     if (quantity == null || quantity <= 0) {
-      FeedbackUtil.showError("单箱数量必须是大于0的整数");
+      FeedbackUtil.showError("单箱数量必须是大于0的数字");
       return false;
     }
 

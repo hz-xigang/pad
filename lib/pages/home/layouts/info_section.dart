@@ -144,7 +144,18 @@ class _InfoSectionState extends State<InfoSection> {
                 value: widget.state.productionOrder?.productCategory,
               ),
             ),
-            const Expanded(flex: 3, child: SizedBox()),
+
+            const SizedBox(width: 16),
+
+            Expanded(
+              child: LabelDisplayField(
+                label: '客户订单号',
+                value: widget.state.productionOrder?.customerOrderNo,
+              ),
+            ),
+
+            const Expanded(flex: 2, child: SizedBox()),
+
           ],
         ),
       ],

@@ -74,10 +74,11 @@ class OrderSelectDialog extends StatelessWidget {
               ),
               child: const Row(
                 children: [
-                  Expanded(flex: 3, child: Text('生产单号', style: _headerStyle)),
+
                   Expanded(flex: 2, child: Text('存货编号', style: _headerStyle)),
                   Expanded(flex: 3, child: Text('存货名称', style: _headerStyle)),
                   Expanded(flex: 3, child: Text('规格型号', style: _headerStyle)),
+                  Expanded(flex: 2, child: Text('数量', style: _headerStyle)),
                   Expanded(flex: 2, child: Text('客户编码', style: _headerStyle)),
                   Expanded(flex: 2, child: Text('产品材质', style: _headerStyle)),
                   SizedBox(
@@ -100,14 +101,7 @@ class OrderSelectDialog extends StatelessWidget {
                         horizontal: 16, vertical: 10),
                     child: Row(
                       children: [
-                        Expanded(
-                          flex: 3,
-                          child: Text(
-                            order.prodNo ?? '-',
-                            style: _rowStyle,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
+
                         Expanded(
                           flex: 2,
                           child: Text(
@@ -128,6 +122,14 @@ class OrderSelectDialog extends StatelessWidget {
                           flex: 3,
                           child: Text(
                             order.spec ?? '-',
+                            style: _rowStyle,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                           order.qty ==null ?  '-' : order.qty.toString(),
                             style: _rowStyle,
                             overflow: TextOverflow.ellipsis,
                           ),

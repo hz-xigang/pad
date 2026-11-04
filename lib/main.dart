@@ -7,8 +7,10 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'app_routes.dart';
 import 'entity/login_user.dart';
 import 'entity/production_order.dart';
+import 'http/ApiClient.dart';
 import 'pages/home/home_page.dart';
 import 'pages/login/login_page.dart';
+import 'pages/login/server_settings_page.dart';
 import 'pages/tag_list/tag_list_page.dart';
 
 void main() async{
@@ -26,6 +28,7 @@ void main() async{
   await Hive.initFlutter();
   Hive.registerAdapter(LoginUserAdapter());
   Hive.registerAdapter(ProductionOrderAdapter());
+  await ApiClient.instance.initBaseUrl();
 
   runApp(const MyApp());
 }
@@ -48,6 +51,7 @@ class MyApp extends StatelessWidget {
         AppRoutes.login: (context) => const LoginPage(),
         AppRoutes.home: (context) => const HomePage(),
         AppRoutes.tagList: (context) => const TagListPage(),
+        AppRoutes.serverSettings: (context) => const ServerSettingsPage(),
       },
       builder: EasyLoading.init(),
     );

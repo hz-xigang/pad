@@ -100,7 +100,7 @@ class _WeightSectionState extends State<WeightSection> {
             required: true,
             controller: _quantityController,
             placeholder: '请输入单箱数量',
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
         ),
         const SizedBox(width: 16),

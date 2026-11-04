@@ -13,7 +13,7 @@ class PrinterConfig {
 
   /// 默认标签尺寸（毫米）。
   static const int defaultWidthMm = 90;
-  static const int defaultHeightMm = 75;
+  static const int defaultHeightMm = 70;
 
   /// 默认标签间隙（毫米）。
   static const int defaultGapMm = 2;

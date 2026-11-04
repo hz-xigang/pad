@@ -4,4 +4,5 @@ class AppRoutes {
   static const String login = '/login';
   static const String home = '/home';
   static const String tagList = '/tagList';
+  static const String serverSettings = '/serverSettings';
 }
