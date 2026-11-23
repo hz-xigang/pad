@@ -126,7 +126,7 @@ await for (final PdfRaster raster in Printing.raster(pdfBytes, dpi: 203.0)) {
 
 基于 `quick_usb`：
 
-1. `QuickUsb.init()` → `getDeviceList()`，按 `vendorId` 匹配打印机（TSC = `5031`）。
+1. `QuickUsb.init()` → `getDeviceList()`，按 `vendorId` 匹配打印机（TSC = `4611`）。
 2. 权限：`hasPermission` 不通过则 `requestPermission`，最多重试 2 次，每次间隔 600ms（Android 每次插拔需重新授权）。
 3. `openDevice` → `getConfiguration(0)` → `claimInterface`，取 `DIRECTION_OUT` / `DIRECTION_IN` 两个 endpoint。
 4. 断开：`releaseInterface` → `closeDevice` → `exit`，异常吞掉保证幂等。
@@ -137,7 +137,7 @@ await for (final PdfRaster raster in Printing.raster(pdfBytes, dpi: 203.0)) {
 
 | 常量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `tscVendorId` | `'5031'` | TSC 打印机 vendorId |
+| `tscVendorId` | `'4611'` | TSC 打印机 vendorId |
 | `zebraVendorId` | `'2655'` | Zebra vendorId（暂未启用） |
 | `defaultWidthMm` / `defaultHeightMm` | `40` / `30` | 默认标签尺寸 |
 | `defaultGapMm` | `2` | 标签间隙 |

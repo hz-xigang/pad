@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hz_xg_pad/entity/login_user.dart';
 
 import '../../../app_routes.dart';
 import '../../../provider/TokenProvider.dart';
+import '../../../util/app_update_service.dart';
 
 class CustomAppBar extends StatelessWidget {
   const CustomAppBar({super.key});
@@ -92,7 +92,9 @@ class CustomAppBar extends StatelessWidget {
                           ],
                         ),
                         onSelected: (value) {
-                          if (value == 'logout') {
+                          if (value == 'check_update') {
+                            AppUpdateService.checkAndUpdate(context);
+                          } else if (value == 'logout') {
                             Navigator.pushReplacementNamed(
                               context,
                               AppRoutes.login,
@@ -100,6 +102,16 @@ class CustomAppBar extends StatelessWidget {
                           }
                         },
                         itemBuilder: (BuildContext context) => [
+                          const PopupMenuItem<String>(
+                            value: 'check_update',
+                            child: Row(
+                              children: [
+                                Icon(Icons.system_update, size: 18),
+                                SizedBox(width: 8),
+                                Text('检查更新'),
+                              ],
+                            ),
+                          ),
                           const PopupMenuItem<String>(
                             value: 'logout',
                             child: Row(
