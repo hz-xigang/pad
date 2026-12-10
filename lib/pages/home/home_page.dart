@@ -37,6 +37,7 @@ class _HomePageState extends State<HomePage> {
 
     // 设置焦点恢复回调（只在关键时机触发）
     _state.setOnNeedFocusCallback(_restoreFocus);
+    _state.loadTemplates();
   }
 
   @override

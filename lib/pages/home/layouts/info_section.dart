@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../entity/file_temp.dart';
 import '../components/label_display_field.dart';
 import '../components/label_input_field.dart';
 import '../state/home_state.dart';
@@ -154,9 +155,72 @@ class _InfoSectionState extends State<InfoSection> {
               ),
             ),
 
-            const Expanded(flex: 2, child: SizedBox()),
+            const SizedBox(width: 16),
+
+            Expanded(
+              child: _buildTemplateSelector(),
+            ),
+
+            const SizedBox(width: 16),
+
+            const Expanded(child: SizedBox()),
 
           ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTemplateSelector() {
+    final templates = widget.state.templates;
+    final selected = widget.state.selectedTemplate;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '打印模板',
+          style: TextStyle(
+            fontSize: 14,
+            color: Colors.black,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<FileTemp>(
+          key: ValueKey(selected?.id),
+          initialValue: templates.contains(selected) ? selected : null,
+          isExpanded: true,
+          decoration: InputDecoration(
+            isDense: true,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            hintText: templates.isEmpty ? '暂无可用模板' : '请选择打印模板',
+            hintStyle: TextStyle(fontSize: 14, color: Colors.grey[400]),
+            filled: true,
+            fillColor: Colors.white,
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(4),
+              borderSide: BorderSide(color: Colors.grey[300]!),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(4),
+              borderSide: const BorderSide(color: Color(0xFF3D63F0)),
+            ),
+          ),
+          items: templates
+              .map(
+                (t) => DropdownMenuItem<FileTemp>(
+                  value: t,
+                  child: Text(
+                    t.name,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14, color: Colors.black87),
+                  ),
+                ),
+              )
+              .toList(),
+          onChanged: templates.isEmpty ? null : widget.state.setSelectedTemplate,
         ),
       ],
     );

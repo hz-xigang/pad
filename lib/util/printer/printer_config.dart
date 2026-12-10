@@ -12,11 +12,14 @@ class PrinterConfig {
   static const String zebraVendorId = '2655';
 
   /// 默认标签尺寸（毫米）。
-  static const int defaultWidthMm = 90;
+  static const int defaultWidthMm = 100;
   static const int defaultHeightMm = 70;
 
   /// 默认标签间隙（毫米）。
   static const int defaultGapMm = 2;
+
+  /// 默认左右边距（毫米）。
+  static const int defaultHorizontalMarginMm = 3;
 
   /// 默认打印方向（0=正常，1/2/3=旋转 90/180/270 度）。
   static const int defaultDirection = 0;

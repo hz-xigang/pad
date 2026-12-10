@@ -20,6 +20,7 @@ class ProdTag {
     this.username,
     this.userId,
     this.deleted,
+    this.tempId,
   });
 
   final String? id;
@@ -38,6 +39,7 @@ class ProdTag {
   final String? username;
   final String? userId;
   final int? deleted;
+  final String? tempId;
 
   factory ProdTag.fromJson(Map<String, dynamic> json) {
     return ProdTag(
@@ -57,6 +59,7 @@ class ProdTag {
       username: _asString(json['username']),
       userId: _asString(json['userId']),
       deleted: _asInt(json['deleted']),
+      tempId: _asString(json['tempId']),
     );
   }
 

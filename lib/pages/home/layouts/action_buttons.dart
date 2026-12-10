@@ -42,6 +42,7 @@ class ActionButtons extends StatelessWidget {
       'netWeight': double.parse(state.netWeight.trim()),
       'qty': double.parse(state.quantity.trim()),
       'count': count,
+      if (state.selectedTemplate != null) 'tempId': state.selectedTemplate!.id,
     };
 
     try {

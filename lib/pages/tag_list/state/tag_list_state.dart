@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:hz_xg_pad/http/FileTempApi.dart';
 import 'package:hz_xg_pad/http/ProdTagApi.dart';
 import 'package:hz_xg_pad/util/feedback_util.dart';
 import 'package:hz_xg_pad/util/printer/print_service.dart';
 
+import '../../../entity/file_temp.dart';
 import '../../../entity/prod_tag.dart';
 import '../../../http/ApiException.dart';
 
@@ -13,6 +15,7 @@ class TagListState extends ChangeNotifier {
   String _customerCode = '';
   String _inventoryName = '';
   List<ProdTag> _list = [];
+  List<FileTemp> _templates = [];
   bool _loading = false;
 
   DateTime get startDate => _startDate;
@@ -85,8 +88,19 @@ class TagListState extends ChangeNotifier {
     search();
   }
 
+  /// 确保已加载纸箱打印模板列表（type=1）
+  Future<List<FileTemp>> ensureTemplatesLoaded() async {
+    if (_templates.isNotEmpty) return _templates;
+    try {
+      _templates = await FileTempApi.list(type: 1);
+    } catch (_) {
+      // 错误提示由 ApiClient 统一处理
+    }
+    return _templates;
+  }
+
   /// 补打标签
-  Future<void> handleReprint(ProdTag tag) async {
+  Future<void> handleReprint(ProdTag tag, {String? tempId}) async {
     final tagId = tag.id;
     if (tagId == null) {
       FeedbackUtil.showError('标签ID无效，无法补打');
@@ -95,7 +109,7 @@ class TagListState extends ChangeNotifier {
 
     FeedbackUtil.showLoading('正在获取打印数据...');
     try {
-      final result = await ProdTagApi.reprint(tagId);
+      final result = await ProdTagApi.reprint(tagId, tempId: tempId);
 
       if (result.needsPrint && result.pdfBytes != null) {
         FeedbackUtil.showLoading('正在发送至打印机...');

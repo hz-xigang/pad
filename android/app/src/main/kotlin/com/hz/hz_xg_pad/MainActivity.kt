@@ -14,10 +14,66 @@ import java.io.File
 class MainActivity : FlutterActivity() {
     companion object {
         private const val UPDATE_CHANNEL = "com.hz.hz_xg_pad/app_update"
+        private const val TSC_PRINTER_CHANNEL = "com.hz.hz_xg_pad/tsc_printer"
     }
+
+    private lateinit var tscPrinterHelper: TscUsbPrinterHelper
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        tscPrinterHelper = TscUsbPrinterHelper(this)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TSC_PRINTER_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "printPdf" -> {
+                        val pdfBytes = call.argument<ByteArray>("pdfBytes")
+                        if (pdfBytes == null || pdfBytes.isEmpty()) {
+                            result.success(
+                                mapOf(
+                                    "success" to false,
+                                    "pagesPrinted" to 0,
+                                    "errorMessage" to "PDF 数据为空"
+                                )
+                            )
+                            return@setMethodCallHandler
+                        }
+                        val vendorId = call.argument<Int>("vendorId") ?: 4611
+                        val widthMm = call.argument<Int>("widthMm") ?: 100
+                        val heightMm = call.argument<Int>("heightMm") ?: 70
+                        val gapMm = call.argument<Int>("gapMm") ?: 2
+                        val horizontalMarginMm = call.argument<Int>("horizontalMarginMm") ?: 3
+                        val dpi = call.argument<Int>("dpi") ?: 203
+
+                        tscPrinterHelper.printPdf(
+                            pdfBytes = pdfBytes,
+                            vendorId = vendorId,
+                            widthMm = widthMm,
+                            heightMm = heightMm,
+                            gapMm = gapMm,
+                            horizontalMarginMm = horizontalMarginMm,
+                            dpi = dpi
+                        ) { success, pagesPrinted, errorMessage ->
+                            result.success(
+                                mapOf(
+                                    "success" to success,
+                                    "pagesPrinted" to pagesPrinted,
+                                    "errorMessage" to errorMessage
+                                )
+                            )
+                        }
+                    }
+
+                    "checkPrinterAvailable" -> {
+                        val vendorId = call.argument<Int>("vendorId") ?: 4611
+                        tscPrinterHelper.checkPrinterAvailable(vendorId) { available ->
+                            result.success(available)
+                        }
+                    }
+
+                    else -> result.notImplemented()
+                }
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, UPDATE_CHANNEL)
             .setMethodCallHandler { call, result ->

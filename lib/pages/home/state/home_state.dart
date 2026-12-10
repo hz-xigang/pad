@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'package:hz_xg_pad/http/FileTempApi.dart';
 import 'package:hz_xg_pad/http/ProdApi.dart';
 import 'package:hz_xg_pad/util/feedback_util.dart';
 
+import '../../../entity/file_temp.dart';
 import '../../../entity/production_order.dart';
 
 class HomeState extends ChangeNotifier {
@@ -16,6 +18,10 @@ class HomeState extends ChangeNotifier {
   String _netWeight = '';
   String _copies = '1';
 
+  // 打印模板列表与当前选中模板
+  List<FileTemp> _templates = const [];
+  FileTemp? _selectedTemplate;
+
   // 焦点恢复回调（在清空表单后调用）
   VoidCallback? _onNeedFocusCallback;
 
@@ -26,6 +32,39 @@ class HomeState extends ChangeNotifier {
   String get grossWeight => _grossWeight;
   String get netWeight => _netWeight;
   String get copies => _copies;
+  List<FileTemp> get templates => _templates;
+  FileTemp? get selectedTemplate => _selectedTemplate;
+
+  void setSelectedTemplate(FileTemp? template) {
+    _selectedTemplate = template;
+    notifyListeners();
+  }
+
+  /// 加载纸箱打印模板列表（type=1）
+  Future<void> loadTemplates() async {
+    try {
+      final list = await FileTempApi.list(type: 1);
+      _templates = list;
+      _selectedTemplate = _resolveTemplateForOrder(_productionOrder);
+      notifyListeners();
+    } catch (_) {
+      // 模板加载失败时 ApiClient 已统一提示
+    }
+  }
+
+  FileTemp? _resolveTemplateForOrder(ProductionOrder? order) {
+    if (_templates.isEmpty) return null;
+    final orderTempId = order?.tempId?.trim();
+    if (orderTempId != null && orderTempId.isNotEmpty) {
+      for (final item in _templates) {
+        if (item.id == orderTempId) return item;
+      }
+    }
+    for (final item in _templates) {
+      if (item.isDefault) return item;
+    }
+    return _templates.first;
+  }
 
   // 设置焦点恢复回调
   void setOnNeedFocusCallback(VoidCallback callback) {
@@ -68,6 +107,7 @@ class HomeState extends ChangeNotifier {
     if (order.erpOrderNo != null && order.erpOrderNo!.isNotEmpty) {
       _erpOrderNo = order.erpOrderNo!;
     }
+    _selectedTemplate = _resolveTemplateForOrder(order);
     notifyListeners();
     _onNeedFocusCallback?.call();
   }
@@ -100,6 +140,7 @@ class HomeState extends ChangeNotifier {
     _netWeight = '';
     _copies = '1';
     _productionOrder = null;
+    _selectedTemplate = _resolveTemplateForOrder(null);
     notifyListeners();
     // 清空后恢复焦点
     _onNeedFocusCallback?.call();

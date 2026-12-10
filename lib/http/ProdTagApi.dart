@@ -118,6 +118,7 @@ class ProdTagApi {
   /// 后端返回 PDF 字节流或 JSON。
   static Future<AddTagResult> reprint(
     dynamic id, {
+    String? tempId,
     CancelToken? cancelToken,
   }) async {
     final loginUser = await TokenProvider.getLoginUser();
@@ -127,6 +128,9 @@ class ProdTagApi {
       final Response<List<int>> response =
           await ApiClient.instance.dio.get<List<int>>(
         '$_basePath/reprint/$id',
+        queryParameters: (tempId != null && tempId.trim().isNotEmpty)
+            ? <String, dynamic>{'tempId': tempId.trim()}
+            : null,
         options: Options(
           contentType: Headers.jsonContentType,
           responseType: ResponseType.bytes,

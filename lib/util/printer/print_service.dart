@@ -1,8 +1,7 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:image/image.dart' as g_image;
-import 'package:printing/printing.dart';
 
 import 'image_processor.dart';
 import 'printer_config.dart';
@@ -35,26 +34,64 @@ class PrintService {
   PrintService({UsbPrinterManager? usbManager})
       : _usbManager = usbManager ?? UsbPrinterManager();
 
+  static const MethodChannel _tscChannel =
+      MethodChannel('com.hz.hz_xg_pad/tsc_printer');
+
   final UsbPrinterManager _usbManager;
 
-  /// 打印 PDF 字节数据。
+  /// 打印 PDF 字节数据（通过 Android 原生 tscsdk.jar）。
   Future<PrintResult> printPdf({
     required Uint8List pdfBytes,
     int widthMm = PrinterConfig.defaultWidthMm,
     int heightMm = PrinterConfig.defaultHeightMm,
+    int horizontalMarginMm = PrinterConfig.defaultHorizontalMarginMm,
     int quantity = 1,
     String? printerVendorId,
     void Function(int current, int total)? onProgress,
   }) async {
-    final List<ui.Image> images = await _rasterizePdf(pdfBytes);
-    return printImages(
-      images: images,
-      widthMm: widthMm,
-      heightMm: heightMm,
-      quantity: quantity,
-      printerVendorId: printerVendorId,
-      onProgress: onProgress,
-    );
+    if (pdfBytes.isEmpty) {
+      return PrintResult.fail('PDF 数据为空');
+    }
+
+    final int vendorId =
+        int.tryParse(printerVendorId ?? PrinterConfig.tscVendorId) ?? 4611;
+
+    try {
+      final int copies = quantity < 1 ? 1 : quantity;
+      int totalPages = 0;
+
+      for (int i = 0; i < copies; i++) {
+        onProgress?.call(i + 1, copies);
+        final Map<Object?, Object?>? res =
+            await _tscChannel.invokeMapMethod<Object?, Object?>(
+          'printPdf',
+          <String, dynamic>{
+            'pdfBytes': pdfBytes,
+            'vendorId': vendorId,
+            'widthMm': widthMm,
+            'heightMm': heightMm,
+            'gapMm': PrinterConfig.defaultGapMm,
+            'horizontalMarginMm': horizontalMarginMm,
+            'dpi': PrinterConfig.dpi,
+          },
+        );
+
+        final bool success = res?['success'] == true;
+        if (!success) {
+          final String err =
+              res?['errorMessage']?.toString() ?? 'TSC SDK 打印失败';
+          return PrintResult.fail(err);
+        }
+        final int pages = (res?['pagesPrinted'] as int?) ?? 1;
+        totalPages += pages;
+      }
+
+      return PrintResult.ok(totalPages);
+    } on PlatformException catch (e) {
+      return PrintResult.fail('原生打印通道异常：${e.message ?? e.code}');
+    } catch (e) {
+      return PrintResult.fail('打印异常：$e');
+    }
   }
 
   /// 打印一组 ui.Image（每张作为一个标签）。
@@ -114,26 +151,17 @@ class PrintService {
     }
   }
 
-  /// 检查打印机是否可连接（连接后立即断开）。
+  /// 检查打印机是否可用（通过原生 USB 通道）。
   Future<bool> checkPrinterAvailable(String vendorId) async {
     try {
-      final connection = await _usbManager.connect(vendorId);
-      await _usbManager.disconnect(connection);
-      return true;
+      final int parsedVendorId = int.tryParse(vendorId) ?? 4611;
+      final bool? available = await _tscChannel.invokeMethod<bool>(
+        'checkPrinterAvailable',
+        <String, dynamic>{'vendorId': parsedVendorId},
+      );
+      return available == true;
     } catch (_) {
       return false;
     }
-  }
-
-  /// PDF 光栅化为 ui.Image 列表（203 DPI）。
-  Future<List<ui.Image>> _rasterizePdf(Uint8List pdfBytes) async {
-    final List<ui.Image> images = [];
-    await for (final PdfRaster raster in Printing.raster(
-      pdfBytes,
-      dpi: PrinterConfig.dpi.toDouble(),
-    )) {
-      images.add(await raster.toImage());
-    }
-    return images;
   }
 }

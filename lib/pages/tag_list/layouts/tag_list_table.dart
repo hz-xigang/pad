@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../entity/prod_tag.dart';
+import '../components/template_select_dialog.dart';
 import '../state/tag_list_state.dart';
 
 class TagListTable extends StatelessWidget {
@@ -47,7 +48,7 @@ class TagListTable extends StatelessWidget {
                         separatorBuilder: (_, __) =>
                             const Divider(height: 1, color: Color(0xFFEEF0F5)),
                         itemBuilder: (context, index) =>
-                            _buildTableRow(state.list[index]),
+                            _buildTableRow(context, state.list[index]),
                       ),
           ),
         ],
@@ -87,7 +88,26 @@ class TagListTable extends StatelessWidget {
     );
   }
 
-  Widget _buildTableRow(ProdTag tag) {
+  Future<void> _onReprintTap(BuildContext context, ProdTag tag) async {
+    final templates = await state.ensureTemplatesLoaded();
+    if (!context.mounted) return;
+    if (templates.isEmpty) {
+      await state.handleReprint(tag);
+      return;
+    }
+
+    final selected = await TemplateSelectDialog.show(
+      context,
+      templates: templates,
+      defaultTempId: tag.tempId,
+      tagNo: tag.tagNo,
+    );
+    if (selected != null) {
+      await state.handleReprint(tag, tempId: selected.id);
+    }
+  }
+
+  Widget _buildTableRow(BuildContext context, ProdTag tag) {
     final isVoided = (tag.deleted ?? 0) != 0;
     final textStyle = TextStyle(
       fontSize: 13,
@@ -134,7 +154,7 @@ class TagListTable extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _actionButton('补打', const Color(0xFF3D63F0),
-                          () => state.handleReprint(tag)),
+                          () => _onReprintTap(context, tag)),
                       const SizedBox(width: 8),
                       _actionButton('作废', const Color(0xFFFF6B35),
                           () => state.handleVoid(tag)),

@@ -25,7 +25,8 @@ class ProductionOrder {
     this.material,
     this.custMaterialNo,
     this.customerOrderNo,
-    this.qty
+    this.qty,
+    this.tempId,
   });
 
   final String? id;
@@ -50,6 +51,7 @@ class ProductionOrder {
   final double? qty;
 
   final String? customerOrderNo;
+  final String? tempId;
 
   factory ProductionOrder.fromJson(Map<String, dynamic> json) {
     return ProductionOrder(
@@ -74,6 +76,7 @@ class ProductionOrder {
       custMaterialNo: _asString(json['custMaterialNo']),
       customerOrderNo: _asString(json['customerOrderNo']),
       qty: _asDouble(json['qty']),
+      tempId: _asString(json['tempId']),
     );
   }
 
