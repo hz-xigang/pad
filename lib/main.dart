@@ -11,6 +11,7 @@ import 'http/ApiClient.dart';
 import 'pages/home/home_page.dart';
 import 'pages/login/login_page.dart';
 import 'pages/login/server_settings_page.dart';
+import 'pages/main/main_page.dart';
 import 'pages/tag_list/tag_list_page.dart';
 
 void main() async{
@@ -49,6 +50,7 @@ class MyApp extends StatelessWidget {
       initialRoute: AppRoutes.login,
       routes: {
         AppRoutes.login: (context) => const LoginPage(),
+        AppRoutes.main: (context) => const MainPage(),
         AppRoutes.home: (context) => const HomePage(),
         AppRoutes.tagList: (context) => const TagListPage(),
         AppRoutes.serverSettings: (context) => const ServerSettingsPage(),

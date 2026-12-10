@@ -100,7 +100,7 @@ class _LoginPageState extends State<LoginPage> {
     }
     EasyLoading.showSuccess("登录成功");
 
-    Navigator.pushReplacementNamed(context, AppRoutes.home);
+    Navigator.pushReplacementNamed(context, AppRoutes.main);
 
   }
 

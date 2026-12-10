@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'dart:async';
 
-import 'components/custom_app_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import 'components/order_select_dialog.dart';
 import 'layouts/action_buttons.dart';
 import 'layouts/form_header.dart';
@@ -11,9 +11,14 @@ import 'layouts/weight_section.dart';
 import 'state/home_state.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({
+    super.key,
+    this.isActive = true,
+  });
 
   static const routeName = '/home';
+
+  final bool isActive;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -41,6 +46,17 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
+  void didUpdateWidget(covariant HomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      _restoreFocus();
+    } else if (oldWidget.isActive && !widget.isActive) {
+      _scanTimer?.cancel();
+      _scanBuffer = '';
+    }
+  }
+
+  @override
   void dispose() {
     _scanTimer?.cancel();
     _state.removeListener(_onStateChanged);
@@ -56,7 +72,10 @@ class _HomePageState extends State<HomePage> {
   void _restoreFocus() {
     // 延迟恢复焦点，确保其他操作完成
     Future.delayed(const Duration(milliseconds: 100), () {
-      if (mounted && !_keyboardFocusNode.hasFocus && !_isDialogOpen) {
+      if (mounted &&
+          widget.isActive &&
+          !_keyboardFocusNode.hasFocus &&
+          !_isDialogOpen) {
         _keyboardFocusNode.requestFocus();
       }
     });
@@ -100,14 +119,18 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _handleKeyEvent(KeyEvent event) {
+    if (!widget.isActive) {
+      _scanBuffer = '';
+      return;
+    }
     if (event is! KeyDownEvent) return;
     if (_isDialogOpen) return;
 
     // 检查是否有输入框获得焦点（排除 _keyboardFocusNode）
     final currentFocus = FocusScope.of(context).focusedChild;
     final isInputFieldFocused = currentFocus != null &&
-                                 currentFocus != _keyboardFocusNode &&
-                                 currentFocus.context?.widget is Focus;
+        currentFocus != _keyboardFocusNode &&
+        currentFocus.context?.widget is Focus;
 
     // 如果有输入框获得焦点，清空缓冲区并忽略按键
     if (isInputFieldFocused) {
@@ -147,55 +170,48 @@ class _HomePageState extends State<HomePage> {
 
     return KeyboardListener(
       focusNode: _keyboardFocusNode,
-      autofocus: true,
+      autofocus: widget.isActive,
       onKeyEvent: _handleKeyEvent,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFE8EBF0),
-        appBar: const PreferredSize(
-          preferredSize: Size.fromHeight(56),
-          child: CustomAppBar(),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: SingleChildScrollView(
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
-                padding: EdgeInsets.only(bottom: keyboardInset),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 表单头部
-                    const FormHeader(),
-                    const SizedBox(height: 20),
-                    // 标签信息区域（生产单信息）
-                    InfoSection(
-                      state: _state,
-                      keyboardFocusNode: _keyboardFocusNode,
-                      onSearchErp: _handleSearchErp,
-                    ),
-                    const SizedBox(height: 16),
-                    // 重量信息区域
-                    WeightSection(state: _state),
-                    const SizedBox(height: 24),
-                    // 操作按钮
-                    ActionButtons(state: _state),
-                  ],
-                ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(24),
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
+              padding: EdgeInsets.only(bottom: keyboardInset),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 表单头部
+                  const FormHeader(),
+                  const SizedBox(height: 20),
+                  // 标签信息区域（生产单信息）
+                  InfoSection(
+                    state: _state,
+                    keyboardFocusNode: _keyboardFocusNode,
+                    onSearchErp: _handleSearchErp,
+                  ),
+                  const SizedBox(height: 16),
+                  // 重量信息区域
+                  WeightSection(state: _state),
+                  const SizedBox(height: 24),
+                  // 操作按钮
+                  ActionButtons(state: _state),
+                ],
               ),
             ),
           ),
