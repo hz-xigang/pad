@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../app_routes.dart';
+import '../../../util/dialog_util.dart';
 import 'components/u8_stock_select_dialog.dart';
 import 'state/old_stock_print_state.dart';
 
@@ -62,6 +64,27 @@ class _OldStockPrintPageState extends State<OldStockPrintPage> {
     if (added) {
       _qtyController.clear();
     }
+  }
+
+  Future<void> _handleSubmit() async {
+    if (_state.submitting) return;
+    if (_state.items.isEmpty) {
+      await _state.submitPrintList();
+      return;
+    }
+
+    final confirmed = await DialogUtil.showConfirmDialog(
+      context,
+      content: '确认提交打印吗？',
+      confirmText: '确认',
+    );
+    if (!confirmed || !mounted) return;
+
+    await _state.submitPrintList();
+  }
+
+  void _handleOpenReprintList() {
+    Navigator.pushNamed(context, AppRoutes.oldStockTagList);
   }
 
   @override
@@ -409,6 +432,24 @@ class _OldStockPrintPageState extends State<OldStockPrintPage> {
                   children: [
                     SizedBox(
                       height: 44,
+                      child: OutlinedButton.icon(
+                        onPressed:
+                            _state.submitting ? null : _handleOpenReprintList,
+                        icon: const Icon(Icons.list_alt, size: 18),
+                        label: const Text('补打列表'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF3D63F0),
+                          side: const BorderSide(color: Color(0xFF3D63F0)),
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      height: 44,
                       child: OutlinedButton(
                         onPressed: (items.isEmpty || _state.submitting)
                             ? null
@@ -426,8 +467,7 @@ class _OldStockPrintPageState extends State<OldStockPrintPage> {
                     SizedBox(
                       height: 44,
                       child: ElevatedButton(
-                        onPressed:
-                            _state.submitting ? null : _state.submitPrintList,
+                        onPressed: _state.submitting ? null : _handleSubmit,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF3D63F0),
                           foregroundColor: Colors.white,

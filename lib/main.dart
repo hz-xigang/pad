@@ -12,6 +12,7 @@ import 'pages/home/home_page.dart';
 import 'pages/login/login_page.dart';
 import 'pages/login/server_settings_page.dart';
 import 'pages/main/main_page.dart';
+import 'pages/old_stock_tag_list/old_stock_tag_list_page.dart';
 import 'pages/tag_list/tag_list_page.dart';
 
 void main() async{
@@ -53,6 +54,7 @@ class MyApp extends StatelessWidget {
         AppRoutes.main: (context) => const MainPage(),
         AppRoutes.home: (context) => const HomePage(),
         AppRoutes.tagList: (context) => const TagListPage(),
+        AppRoutes.oldStockTagList: (context) => const OldStockTagListPage(),
         AppRoutes.serverSettings: (context) => const ServerSettingsPage(),
       },
       builder: EasyLoading.init(),

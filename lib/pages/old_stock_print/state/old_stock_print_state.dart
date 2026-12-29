@@ -1,9 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 
+import '../../../entity/file_temp.dart';
 import '../../../entity/u8_stock.dart';
+import '../../../http/ApiException.dart';
+import '../../../http/FileTempApi.dart';
 import '../../../http/U8StockApi.dart';
 import '../../../http/U8StockTagApi.dart';
+import '../../../util/feedback_util.dart';
+import '../../../util/printer/print_service.dart';
 
 /// 待提交的旧库存打印明细项
 class OldStockPrintItem {
@@ -28,6 +33,7 @@ String formatStockQty(double? value) {
 class OldStockPrintState extends ChangeNotifier {
   U8Stock? _selectedStock;
   final List<OldStockPrintItem> _items = [];
+  List<FileTemp> _templates = [];
   bool _loading = false;
   bool _submitting = false;
 
@@ -140,7 +146,18 @@ class OldStockPrintState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 提交旧库存打印列表
+  /// 确保已加载旧库存打标模板列表（type=2）
+  Future<List<FileTemp>> ensureTemplatesLoaded() async {
+    if (_templates.isNotEmpty) return _templates;
+    try {
+      _templates = await FileTempApi.list(type: 2);
+    } catch (_) {
+      // 错误提示由 ApiClient 统一处理
+    }
+    return _templates;
+  }
+
+  /// 提交旧库存打印列表并打印返回的 PDF 标签
   Future<void> submitPrintList() async {
     if (_submitting) return;
     if (_items.isEmpty) {
@@ -160,20 +177,71 @@ class OldStockPrintState extends ChangeNotifier {
     _submitting = true;
     notifyListeners();
     try {
+      FeedbackUtil.showLoading('上传中...');
       final result = await U8StockTagApi.add(reqItems);
-      final tagNo = result.tagNo;
-      EasyLoading.showSuccess(
-        (tagNo != null && tagNo.isNotEmpty)
-            ? '提交成功，打标单号：$tagNo'
-            : '提交成功',
-      );
-      _items.clear();
-      _selectedStock = null;
-    } catch (_) {
-      // 错误提示由 ApiClient 统一处理
+
+      if (result.needsPrint && result.pdfBytes != null) {
+        FeedbackUtil.showLoading('打印中...');
+        final printResult = await PrintService().printPdf(
+          pdfBytes: result.pdfBytes!,
+          quantity: 1,
+        );
+        if (printResult.success) {
+          FeedbackUtil.showSuccess('打印成功');
+          _items.clear();
+          _selectedStock = null;
+        } else {
+          FeedbackUtil.showError(
+            '打印失败：${printResult.errorMessage ?? '未知错误'}',
+          );
+        }
+      } else {
+        FeedbackUtil.showSuccess(result.message ?? '提交成功');
+        _items.clear();
+        _selectedStock = null;
+      }
+    } on ApiException catch (e) {
+      FeedbackUtil.showError('上传失败：${e.message}');
+    } catch (e) {
+      FeedbackUtil.showError('上传失败：$e');
     } finally {
       _submitting = false;
       notifyListeners();
+    }
+  }
+
+  /// 补打 U8 旧库存标签
+  Future<void> handleReprint(String tagId, {String? tempId}) async {
+    final cleanId = tagId.trim();
+    if (cleanId.isEmpty) {
+      FeedbackUtil.showError('打标单 ID 不能为空');
+      return;
+    }
+
+    FeedbackUtil.showLoading('正在获取打印数据...');
+    try {
+      final result = await U8StockTagApi.reprint(cleanId, tempId: tempId);
+
+      if (result.needsPrint && result.pdfBytes != null) {
+        FeedbackUtil.showLoading('正在发送至打印机...');
+        final printResult = await PrintService().printPdf(
+          pdfBytes: result.pdfBytes!,
+          quantity: 1,
+        );
+        if (printResult.success) {
+          FeedbackUtil.showSuccess('补打成功');
+        } else {
+          FeedbackUtil.showError(
+            '打印失败：${printResult.errorMessage ?? '未知错误'}',
+          );
+        }
+      } else {
+        FeedbackUtil.showSuccess(result.message ?? '无需打印');
+      }
+    } on ApiException catch (e) {
+      FeedbackUtil.showError('补打请求失败：${e.message}');
+    } catch (e) {
+      FeedbackUtil.showError('补打失败：$e');
     }
   }
 }
